@@ -1,7 +1,7 @@
 {
   "name": "ui-screenshot-react-tailwind",
   "displayName": "UI Screenshot to React + Tailwind",
-  "description": "Paste a UI screenshot into VS Code and generate React + Tailwind component scaffolds with heuristic component detection and live preview.",
+  "description": "Paste a UI screenshot into VS Code and generate React + Tailwind components using vision-based analysis and live preview.",
   "version": "0.0.1",
   "publisher": "local",
   "engines": {
@@ -28,7 +28,27 @@
         "title": "UI Screenshot: Open Generator",
         "category": "UI Screenshot"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "UI Screenshot to React + Tailwind",
+      "properties": {
+        "uiScreenshotReact.openai.apiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "OpenAI API key used to analyze screenshots and generate React + Tailwind output. If empty, the extension falls back to the `OPENAI_API_KEY` environment variable."
+        },
+        "uiScreenshotReact.openai.model": {
+          "type": "string",
+          "default": "gpt-4.1",
+          "markdownDescription": "OpenAI model used for screenshot analysis and code generation."
+        },
+        "uiScreenshotReact.openai.baseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1/responses",
+          "markdownDescription": "Responses API endpoint. Leave the default unless you are using a compatible proxy."
+        }
+      }
+    }
   },
   "scripts": {
     "compile": "tsc -p ./",

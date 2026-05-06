@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { generateFromScreenshot } from "./openai";
 
 export class UiGeneratorPanel {
   private static currentPanel: UiGeneratorPanel | undefined;
@@ -40,6 +41,25 @@ export class UiGeneratorPanel {
 
   private async handleMessage(message: { type?: string; payload?: unknown }): Promise<void> {
     switch (message.type) {
+      case "analyzeScreenshot": {
+        const payload = message.payload as { dataUrl?: string } | undefined;
+        if (!payload?.dataUrl) {
+          return;
+        }
+
+        try {
+          const result = await generateFromScreenshot(payload.dataUrl);
+          await this.panel.webview.postMessage({ type: "analysisResult", payload: result });
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : "Screenshot analysis failed.";
+          await this.panel.webview.postMessage({ type: "analysisError", payload: errorMessage });
+        }
+        return;
+      }
+      case "openSettings": {
+        await vscode.commands.executeCommand("workbench.action.openSettings", "uiScreenshotReact.openai");
+        return;
+      }
       case "copyCode": {
         const code = typeof message.payload === "string" ? message.payload : "";
         await vscode.env.clipboard.writeText(code);
@@ -94,7 +114,7 @@ export class UiGeneratorPanel {
           <p class="eyebrow">Screenshot to Code</p>
           <h1>React + Tailwind Generator</h1>
           <p class="hero-copy">
-            Paste a UI screenshot, inspect the detected structure, and export heuristic React + Tailwind components without leaving VS Code.
+            Paste a UI screenshot, send it through a vision model, and generate React + Tailwind code with a rendered preview inside VS Code.
           </p>
         </div>
 
@@ -104,9 +124,12 @@ export class UiGeneratorPanel {
             <div class="drop-icon">+</div>
             <p class="drop-title">Paste or drop a screenshot</p>
             <p class="drop-subtitle">Ctrl/Cmd+V, drag and drop, or choose a file.</p>
-            <button id="browseButton" class="ghost-button" type="button">Choose Image</button>
+            <div class="drop-actions">
+              <button id="browseButton" class="ghost-button" type="button">Choose Image</button>
+              <button id="settingsButton" class="ghost-button" type="button">API Settings</button>
+            </div>
           </div>
-          <p id="status" class="status">Waiting for an image.</p>
+          <p id="status" class="status">Set your OpenAI API key in settings, then upload a screenshot.</p>
         </section>
 
         <section class="card">
@@ -115,7 +138,7 @@ export class UiGeneratorPanel {
             <span id="analysisBadge" class="badge">Idle</span>
           </div>
           <div id="analysisSummary" class="analysis-summary empty-state">
-            Paste a screenshot to populate component detection, spacing metrics, and the extracted palette.
+            Upload a screenshot to get AI-generated component extraction, spacing notes, palette hints, and responsive layout guidance.
           </div>
         </section>
 
@@ -132,14 +155,14 @@ export class UiGeneratorPanel {
       <main class="main-panel">
         <section class="card preview-card">
           <div class="section-heading">
-            <h2>Live Preview</h2>
+            <h2>Rendered Preview</h2>
             <div class="viewport-switcher">
               <button data-viewport="mobile" class="viewport-button" type="button">Mobile</button>
               <button data-viewport="tablet" class="viewport-button" type="button">Tablet</button>
               <button data-viewport="desktop" class="viewport-button active" type="button">Desktop</button>
             </div>
           </div>
-          <div id="previewMeta" class="preview-meta">Preview updates after each analysis pass.</div>
+          <div id="previewMeta" class="preview-meta">Preview updates after each AI analysis pass.</div>
           <div class="preview-frame">
             <div id="previewCanvas" class="preview-canvas empty-preview">
               <p>Preview unavailable until an image is analyzed.</p>

@@ -115,6 +115,13 @@ input {
     background 180ms ease;
 }
 
+.drop-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 .dropzone:focus,
 .dropzone.dragover {
   border-color: var(--accent);
@@ -385,56 +392,67 @@ input {
   font-size: 14px;
 }
 
-.preview-device {
-  margin: 0 auto;
-  border-radius: 24px;
-  background: #0d1018;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.36);
-  padding: 20px;
+.preview-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  min-height: 100%;
 }
 
-.preview-stage {
-  margin: 0 auto;
-}
-
-.preview-node {
-  position: relative;
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   min-width: 0;
 }
 
-.preview-leaf,
-.preview-container {
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.preview-node-label {
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  padding: 3px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: 0.06em;
+.preview-pane-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(15, 17, 21, 0.92);
-  background: rgba(255, 255, 255, 0.82);
+  color: var(--muted);
 }
 
-.preview-stack {
+.source-frame,
+.iframe-frame {
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: rgba(9, 13, 19, 0.92);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.36);
+  overflow: hidden;
+}
+
+.source-frame {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 560px;
+  padding: 18px;
 }
 
-.preview-row {
-  display: flex;
-  align-items: stretch;
+.source-image {
+  width: 100%;
+  height: auto;
+  max-height: 860px;
+  object-fit: contain;
+  border-radius: 12px;
 }
 
-.preview-placeholder {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.68);
+.iframe-frame {
+  width: 100%;
+  min-height: 560px;
+  margin-left: auto;
+  margin-right: auto;
+  background: #0b0f17;
+}
+
+.preview-iframe {
+  display: block;
+  width: 100%;
+  min-height: 920px;
+  border: 0;
+  background: #ffffff;
 }
 
 .code-actions {
@@ -471,5 +489,14 @@ input {
 
   .code-output {
     min-height: 360px;
+  }
+
+  .preview-split {
+    grid-template-columns: 1fr;
+  }
+
+  .source-frame,
+  .iframe-frame {
+    min-height: 420px;
   }
 }
